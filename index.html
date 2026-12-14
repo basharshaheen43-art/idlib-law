@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>مبنى كليتي الحقوق والشريعة ثلاثي الأبعاد</title>
+<meta name="claude:search" content="نموذج ثلاثي الأبعاد تفاعلي لمبنى كليتي الحقوق والشريعة في جامعة إدلب. يدوّر الزائر المبنى ويكبّره، ويختار طابقاً، ويبحث عن مكتب أو قاعة فيظهر مكانها مضاءً مع وصف للوصول إليها. ألوان كحلية وذهبية مثل مخطط المبنى المطبوع. دليل أماكن وخريطة مبنى جامعي.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f2140;--deep:#0a1830;--gold:#c9a646;--ink:#f3ead2;--mute:#a9b4c8;--line:rgba(201,166,70,.45)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Cairo,Tahoma,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{position:fixed;inset:0 0 auto 0;z-index:5;padding:max(10px,env(safe-area-inset-top)) 14px 8px;background:linear-gradient(var(--deep) 60%,transparent)}
+h1{margin:0;font-size:clamp(20px,5vw,30px);line-height:1.15;font-weight:800;color:var(--gold)}
+#sub{margin:2px 0 8px;font-size:13px;color:var(--mute)}
+#floors{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+#floors button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:rgba(15,33,64,.85);font-weight:700;font-size:14px;cursor:pointer}
+#floors button[aria-pressed=true]{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+</style>
+<header id="top">
+<h1>مبنى كليتي الحقوق والشريعة</h1>
+<p id="sub">جامعة إدلب · اسحب للتدوير، وقرّب بإصبعين، واضغط على أي غرفة</p>
+<div id="floors" role="group" aria-label="الطوابق"></div>
+</header>
+
+<style>
+#view{position:fixed;inset:0}
+#view canvas{display:block;touch-action:none}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(10,24,48,.86);border:1px solid var(--line);color:var(--ink);transform-origin:50% 100%;will-change:transform}
+.lb.big{font-size:14px;background:var(--gold);color:var(--deep);border-color:var(--gold)}
+.lb.on{background:var(--gold);color:var(--deep);border-color:#fff}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;z-index:1}
+</style>
+<div id="load">جارٍ تحميل النموذج…</div>
+<div id="view"></div>
+<div id="labels"></div>
+
+<style>
+#bar{position:fixed;inset:auto 0 0 0;z-index:6;padding:8px 12px max(12px,env(safe-area-inset-bottom));display:grid;gap:8px}
+#card{display:none;background:rgba(10,24,48,.95);border:1px solid var(--gold);border-radius:16px;padding:12px 14px}
+#card.show{display:block}
+#card b{display:block;font-size:17px;color:var(--gold);line-height:1.3}
+#card span{display:block;font-size:14px;color:var(--ink)}
+#card small{display:block;font-size:13px;color:var(--mute)}
+#row{display:flex;gap:8px}
+#row button{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--line);background:rgba(15,33,64,.92);font-weight:700;cursor:pointer}
+#row #find{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+#note{margin:0;text-align:center;font-size:12px;color:var(--mute)}
+</style>
+<div id="bar">
+<div id="card" aria-live="polite"><b id="cn"></b><span id="cw"></span><small id="cf"></small></div>
+<div id="row"><button id="find" type="button">دليل الغرف والبحث</button><button id="reset" type="button">إعادة العرض</button></div>
+<p id="note">نموذج توضيحي مبني على مخطط المبنى، والأبعاد تقريبية</p>
+</div>
+
+<style>
+#sheet{position:fixed;inset:0;z-index:9;background:rgba(5,12,26,.6);display:none}
+#sheet.show{display:block}
+#panel{position:absolute;inset:auto 0 0 0;max-height:78vh;display:flex;flex-direction:column;background:var(--deep);border-top:2px solid var(--gold);border-radius:20px 20px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom))}
+#ph{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+#q{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+#close{min-width:46px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:20px;cursor:pointer}
+#list{overflow-y:auto}
+#list h2{font-size:14px;color:var(--gold);margin:12px 0 4px}
+#list button{display:block;width:100%;text-align:start;min-height:46px;padding:8px 10px;border:0;border-bottom:1px solid rgba(201,166,70,.18);background:none;cursor:pointer;font-size:15px}
+#list button small{display:block;color:var(--mute);font-size:13px}
+</style>
+<div id="sheet" role="dialog" aria-label="دليل الغرف">
+<div id="panel">
+<div id="ph"><input id="q" type="search" placeholder="ابحث عن مكتب أو قاعة…" autocomplete="off"><button id="close" type="button" aria-label="إغلاق">×</button></div>
+<div id="list"></div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const FL={g:'كلية الشريعة · الطابق ٠',f1:'الساحة والطابق الأول',f2:'الطابق الثاني'};
+const T={office:0xc9a646,affairs:0xe8d4a0,hall:0x8fb3d9,service:0x7fc4b0,move:0xe0896a};
+// [name, detail, type, side(-1 left / 1 right / 0 centre), row]
+const G=[
+['عميد كلية الشريعة','د. سعد الدين اليحيى','office',-1,0],['البوفيه','','service',-1,1],['درج ١','','move',-1,2],
+['نائب عميد كلية الشريعة','د. محمد دراش','office',-1,3],['رئيس دائرة الشريعة','','office',-1,4],
+['شعبة شؤون طلاب الحقوق والشريعة (ذكور)','','affairs',-1,5],['مخرج + دورات مياه الرجال','','move',-1,6],
+['حضانة الأطفال','','service',-1,7],['درج ٢','','move',-1,8],['قاعة الماجستير','','hall',-1,9],
+['شعبة الدراسات العليا (الشريعة)','','affairs',1,0],['رؤساء الأقسام','','office',1,1],
+['شعبة شؤون طلاب الشريعة (إناث)','','affairs',1,3],['شعبة امتحانات الشريعة','','affairs',1,4],
+['شعبة امتحانات الحقوق','','affairs',1,5],['شعبة شؤون طلاب الحقوق (إناث)','','affairs',1,9]];
+const F1=[['مخرج','','move',-1,0],['قاعات دراسية','','hall',-1,2],
+['مصلى الرجال','','service',1,0],['مكتب التأهيل والتخصص','د. عبد اللطيف زيتون','office',1,1],['المكتبة + مكتب الدراسات العليا (حقوق)','','hall',1,2]];
+const F2=[['مخرج','','move',-1,0],['نائب عميد كلية الحقوق','د. خير الدين حابو','office',-1,1],['قاعات دراسية','','hall',-1,2],
+['مكتب عميد كلية الحقوق','د. خالد حاج حمود','office',1,0],['رئيس دائرة الحقوق','','office',1,1]];
+const ORD=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'];
+
+const view=document.getElementById('view'),labels=document.getElementById('labels');
+if(!window.THREE){document.getElementById('load').textContent='تعذّر تحميل النموذج، أعد فتح الصفحة.'}else{
+document.getElementById('load').remove();
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));view.appendChild(R.domElement);
+const S=new THREE.Scene();S.background=new THREE.Color(0x0f2140);S.fog=new THREE.Fog(0x0f2140,70,140);
+const C=new THREE.PerspectiveCamera(50,1,.1,400);
+const O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;O.maxPolarAngle=Math.PI*.47;O.minDistance=6;O.maxDistance=110;
+S.add(new THREE.HemisphereLight(0xfff4d6,0x1a2a48,.95));
+const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(20,40,15);S.add(sun);
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(160,160),new THREE.MeshLambertMaterial({color:0x13284c}));
+ground.rotation.x=-Math.PI/2;ground.position.set(0,-.05,-20);S.add(ground);
+const grid=new THREE.GridHelper(160,80,0x1f3a66,0x1a3158);grid.position.set(0,0,-20);S.add(grid);
+
+const rooms=[],lbs=[],parts={g:[],f1:[],f2:[]};
+function box(w,h,d,x,y,z,col,fl,op=1){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:col,transparent:true,opacity:op}));
+ m.position.set(x,y+h/2,z);m.userData.op=op;S.add(m);parts[fl].push(m);
+ const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0x0a1830,transparent:true,opacity:.55}));
+ m.add(e);return m}
+function label(txt,pos,fl,big){const el=document.createElement('div');el.className='lb'+(big?' big':'');el.textContent=txt;labels.appendChild(el);const o={el,pos,fl,big};lbs.push(o);return o}
+function addRooms(list,fl,y,z0,dep,h){
+ list.forEach(([n,d,t,side,row])=>{
+  const z=z0-(row*(dep+.25)+dep/2),x=side*3.75;
+  const m=box(4.3,h,dep,x,y,z,T[t],fl);
+  const where=(side<0?'على يسارك':'على يمينك')+' · الغرفة '+ORD[row]+' من المدخل';
+  const r={n,d,fl,m,where,lb:label(n,new THREE.Vector3(x,y+h+.35,z),fl)};
+  m.userData.r=r;rooms.push(r)})}
+function plate(w,d,x,y,z,fl){box(w,.25,d,x,y-.25,z,0x243e68,fl)}
+
+// Sharia building, level 0
+plate(13,26,0,0,-12.2,'g');
+addRooms(G,'g',0,-.3,2.2,2.4);
+const path=new THREE.Mesh(new THREE.BoxGeometry(.35,.04,24),new THREE.MeshBasicMaterial({color:0xc9a646}));path.position.set(0,.03,-12.2);S.add(path);parts.g.push(path);
+// presidency
+box(9,5,6,10.5,0,4,0x3a5687,'g',.95);label('رئاسة جامعة إدلب',new THREE.Vector3(10.5,5.6,4),'g');
+box(5,3,1.2,0,0,2.2,0xc9a646,'g');label('مدخل رئاسة جامعة إدلب',new THREE.Vector3(0,3.6,2.2),'all',true);
+const pin=new THREE.Mesh(new THREE.ConeGeometry(.55,1.4,20),new THREE.MeshBasicMaterial({color:0xff6b4a}));pin.rotation.x=Math.PI;pin.position.set(0,1.2,5.5);S.add(pin);
+label('أنت هنا',new THREE.Vector3(0,2.3,5.5),'all',true);
+label(FL.g,new THREE.Vector3(-8.5,1.2,-12),'all',true);
+// main gate + stairs
+box(5,3,1,0,0,-25.6,0xc9a646,'g');label('الباب الرئيسي للكلية (الدرج)',new THREE.Vector3(0,3.6,-25.6),'g');
+for(let i=0;i<8;i++)box(4,.4*(i+1),.55,0,0,-26.4-i*.55,0x546e98,'f1');
+// courtyard level 1
+plate(17,8.5,0,3.2,-34,'f1');
+const yard=new THREE.Mesh(new THREE.BoxGeometry(8,.06,6),new THREE.MeshLambertMaterial({color:0x2f6b5a}));yard.position.set(0,3.25,-34);S.add(yard);parts.f1.push(yard);
+label('الساحة',new THREE.Vector3(0,4.2,-34),'f1');
+const wc=box(3.4,2.4,3,-6.4,3.2,-34,T.service,'f1');
+const wr={n:'دورات مياه النساء',d:'',fl:'f1',m:wc,where:'في الساحة · على يسارك بعد الدرج',lb:label('دورات مياه النساء',new THREE.Vector3(-6.4,6,-34),'f1')};wc.userData.r=wr;rooms.push(wr);
+box(5,3,1,0,3.2,-38.6,0xc9a646,'f1');label('مدخل كلية الحقوق والشريعة',new THREE.Vector3(0,6.8,-38.6),'f1');
+// Law & Sharia building floors 1 and 2
+plate(13,9.6,0,3.2,-44,'f1');addRooms(F1,'f1',3.2,-39.3,2.8,2.8);
+plate(13,9.6,0,6.4,-44,'f2');addRooms(F2,'f2',6.4,-39.3,2.8,2.8);
+label(FL.f1,new THREE.Vector3(8.6,4.6,-44),'all',true);
+label(FL.f2,new THREE.Vector3(8.6,7.8,-44),'all',true);
+
+// floor buttons
+let mode='all',sel=null;
+const fb=document.getElementById('floors');
+fb.innerHTML=[['all','المبنى كاملاً'],['g',FL.g],['f1',FL.f1],['f2',FL.f2]].map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k==='all'}">${t}</button>`).join('');
+fb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.k,true)});
+const VIEWS={all:[[30,30,18],[0,3,-20]],g:[[20,22,6],[0,0,-12]],f1:[[18,20,-24],[0,3.5,-40]],f2:[[18,24,-28],[0,6.5,-44]]};
+function setMode(k,fly){mode=k;
+ for(const b of fb.children)b.setAttribute('aria-pressed',b.dataset.k===k);
+ for(const f in parts)for(const m of parts[f]){const on=k==='all'||f===k||(k==='f2'&&f==='f1'&&false);m.material.opacity=on?m.userData.op??1:.1;m.material.depthWrite=on;if(m.children[0])m.children[0].visible=on}
+ if(fly)flyTo(...VIEWS[k])}
+let fly=null;
+function flyTo(p,t){fly={p0:C.position.clone(),t0:O.target.clone(),p:new THREE.Vector3(...p),t:new THREE.Vector3(...t),s:performance.now()}}
+
+// selection
+const card=document.getElementById('card');
+function pick(r){
+ if(sel){sel.m.material.emissive.setHex(0);sel.lb.el.classList.remove('on')}
+ sel=r;if(!r){card.classList.remove('show');return}
+ r.m.material.emissive.setHex(0x6a4a00);r.lb.el.classList.add('on');
+ document.getElementById('cn').textContent=r.n;
+ document.getElementById('cw').textContent=r.d;
+ document.getElementById('cf').textContent=FL[r.fl]+' · '+r.where;
+ card.classList.add('show')}
+function goRoom(r){setMode(r.fl,false);const p=r.m.position;flyTo([p.x+(p.x<0?-9:9),p.y+10,p.z+9],[p.x,p.y,p.z]);pick(r)}
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+R.domElement.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+R.domElement.addEventListener('pointerup',e=>{
+ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;
+ mv.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mv,C);
+ const vis=rooms.filter(r=>mode==='all'||r.fl===mode).map(r=>r.m);
+ const h=ray.intersectObjects(vis,false)[0];pick(h?h.object.userData.r:null)});
+
+// list + search
+const sheet=document.getElementById('sheet'),q=document.getElementById('q'),list=document.getElementById('list');
+const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function draw(){const s=q.value.trim();
+ list.innerHTML=['g','f1','f2'].map(f=>{const rs=rooms.map((r,i)=>[r,i]).filter(([r])=>r.fl===f&&(!s||(r.n+r.d).includes(s)));
+  return rs.length?`<h2>${FL[f]}</h2>`+rs.map(([r,i])=>`<button type="button" data-i="${i}">${esc(r.n)}<small>${esc((r.d?r.d+' · ':'')+r.where)}</small></button>`).join(''):''}).join('')||'<p>لا توجد نتيجة</p>'}
+q.addEventListener('input',draw);
+list.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sheet.classList.remove('show');goRoom(rooms[+b.dataset.i])});
+document.getElementById('find').onclick=()=>{draw();sheet.classList.add('show')};
+document.getElementById('close').onclick=()=>sheet.classList.remove('show');
+sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.classList.remove('show')});
+document.getElementById('reset').onclick=()=>{pick(null);setMode('all',true)};
+
+function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()}
+addEventListener('resize',size);size();
+C.position.set(...VIEWS.all[0]);O.target.set(...VIEWS.all[1]);
+if(innerWidth<600){C.position.set(34,40,24)}
+const v=new THREE.Vector3();
+function loop(t){requestAnimationFrame(loop);
+ if(fly){let k=Math.min(1,(t-fly.s)/900);k=k<.5?2*k*k:1-((-2*k+2)**2)/2;C.position.lerpVectors(fly.p0,fly.p,k);O.target.lerpVectors(fly.t0,fly.t,k);if(k>=1)fly=null}
+ O.update();pin.position.y=1.2+Math.sin(t/300)*.25;R.render(S,C);
+ const W=innerWidth,H=innerHeight;
+ for(const l of lbs){
+  const show=l.fl==='all'?(mode==='all'||l.big):(mode===l.fl||(mode==='all'&&false)||(sel&&sel.lb===l));
+  if(!show){l.el.style.display='none';continue}
+  v.copy(l.pos).project(C);
+  if(v.z>1){l.el.style.display='none';continue}
+  l.el.style.display='block';
+  l.el.style.transform=`translate(${(v.x+1)/2*W}px,${(1-v.y)/2*H}px) translate(-50%,-100%)`}}
+requestAnimationFrame(loop);
+}
+}
+</script>
+</body>
+</html>
